@@ -3,12 +3,10 @@
 A free one-page tool: paste a public YouTube/Shorts link (or upload a video file), cut up to 15 seconds, describe your product and/or add a photo, and get the shot breakdown plus a ready text-to-video prompt with a "Copy and open Higgsfield" button. No video is generated here.
 
 - `index.html` – the page (all front-end code).
-- `api/analyze.js` – serverless function that calls the Gemini API. The key is read from the `GEMINI_API_KEY` environment variable only.
-- `api/config.js` – sends public settings to the page from environment variables.
-- `vercel.json` – gives the analysis up to 60 seconds.
-- `test/` – tests with a fake Gemini (`node test/api.test.js`) and a local preview (`node test/dev-server.js`, then open http://localhost:3000). Not deployed.
+- `netlify/functions/analyze.mjs` – calls the Gemini API. The key is read from the `GEMINI_API_KEY` environment variable only.
+- `netlify/functions/config.mjs` – sends public settings to the page from environment variables.
 
-## Environment variables (Vercel → Project → Settings → Environment Variables)
+## Environment variables (Netlify → Project configuration → Environment variables)
 
 | Name | Needed | Example | What it does |
 |---|---|---|---|
@@ -19,7 +17,7 @@ A free one-page tool: paste a public YouTube/Shorts link (or upload a video file
 | `GEMINI_MODEL` | no | `gemini-3.5-flash` | Overrides the model list (comma-separated, tried in order). |
 | `PER_HOUR` | no | `10` | Analyses per visitor per hour. |
 
-After changing a variable, redeploy (Deployments → ⋯ → Redeploy).
+After changing a variable, redeploy (Deploys → Trigger deploy).
 
 ## Analytics events (GA4)
 
