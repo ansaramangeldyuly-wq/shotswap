@@ -57,7 +57,7 @@ Explain how it is built, then transfer that structure to the user's product.
 
 - hook: what grabs attention in the first moments, one sentence.
 - why: why the format works, at most two sentences. Do not claim performance numbers.
-- shots: every real cut in order, 1 to 8 items. time = "0.0-1.5s" counted from the start of the fragment. original = what is seen. camera = framing, angle and movement. light = light and colour. yours = the same shot rebuilt for the user's product.
+- shots: every real cut in order, 1 to 8 items. time = start and end of that shot in seconds counted from the start of the fragment, written like "0.0-2.4s". The first shot starts at 0.0, the last ends at ${(end - start).toFixed(1)}, and there are no gaps. original = what is seen. camera = framing, angle and movement. light = light and colour. yours = the same shot rebuilt for the user's product.
 - prompt: one ready-to-paste text-to-video prompt in English, 80 to 180 words, with shot timings, camera, light, pace and the product. ${b.photo ? "Tell the video model to use the attached product photo as the visual reference." : ""}
 
 Describe only what you can see; if unsure, say so. Transfer structure, pace and camera, not identity: no real people, names, logos, characters or spoken lines from the reference.
