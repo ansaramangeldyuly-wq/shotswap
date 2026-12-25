@@ -5,55 +5,61 @@
 <meta name="description" content="Cut the seconds you like from a video and get a shot list and AI video prompt for your own product. Free.">
 <meta property="og:title" content="ShotSwap">
 <meta property="og:description" content="Cut up to 15 seconds from a video you like. Get its shot list and a prompt that rebuilds it around what you sell.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f3bd6'/><path d='M8 8v16M24 8v16' stroke='%23ff6b4a' stroke-width='4'/><rect x='12' y='12' width='8' height='8' fill='white'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23111111'/><path d='M8 8v16M24 8v16' stroke='%23d4ff22' stroke-width='4'/><rect x='12' y='12' width='8' height='8' fill='white'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1026);--ink:light-dark(#11152e,#eef0ff);--soft:light-dark(#59607f,#a5adcf);--line:light-dark(#d5d9ec,#2d3560);--panel:light-dark(#eef1ff,#161c3d);--blue:#1f3bd6;--cut:#ff6b4a;--err:light-dark(#b3261e,#ff9a8c)}
+:root{color-scheme:dark;--bg:#0f0f10;--panel:#1b1b1e;--field:#28282c;--ink:#f6f6f4;--soft:#9d9ca3;--line:#2e2e33;--lime:#d4ff22;--err:#ff9a8c}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
-header{background:var(--blue);color:#fff}
-h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:750;font-stretch:88%;margin:0 0 12px;max-width:17em;text-wrap:balance}
-header p{margin:0;font-size:17px;max-width:38em}
-header .brand{font-weight:800;font-size:18px;letter-spacing:.02em;margin:0 0 14px;opacity:.9}
-h2{font-size:24px;line-height:1.2;margin:0 0 12px}h3{font-size:16px;margin:0 0 4px}
-.work{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,52px)}
-@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}}
-label{font-weight:650;display:block;margin-bottom:6px}
-input[type=url],input[type=number],textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
-textarea{min-height:104px;resize:vertical}
-button,.btn{font:inherit;font-weight:650;min-height:46px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.main{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid var(--cut);outline-offset:2px}
-input[type=file]{position:absolute;opacity:0;width:1px;height:1px}input[type=file]:focus-visible+label{outline:3px solid var(--cut);outline-offset:2px}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>input{flex:1 1 220px}
-.small{font-size:14px;color:var(--soft);margin:8px 0 0}
-.screen{background:#080b1c;color:#c3c9ea;border-radius:10px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;margin:16px 0 14px;text-align:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding:0 max(3vw,16px)}
+.bar{display:flex;align-items:center;gap:10px;padding:16px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:17px}
+.bar i{width:24px;height:24px;border-radius:6px;background:var(--lime)}
+.bar span{margin-left:auto;font-weight:500;font-size:13px;color:var(--soft)}
+h1,h2.big{font-family:"Space Grotesk",Inter,sans-serif;text-transform:uppercase;letter-spacing:-.02em;font-weight:700}
+h1{font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:28px 0 8px}
+.lead{margin:0 0 22px;color:var(--soft);max-width:46em}
+h2{font-size:16px;margin:0 0 12px}h2.big{font-size:24px}h3{font-size:12px;margin:0 0 4px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column}
+label{font-weight:600;display:block;margin-bottom:6px}
+input[type=url],textarea{width:100%;font:inherit;color:inherit;background:var(--field);border:1px solid transparent;border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.main{background:var(--lime);border-color:var(--lime);color:#111;font-weight:700}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}input[type=file]:focus-visible+label{outline:3px solid var(--lime)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>input{flex:1 1 160px}.row>.grow{flex:1 1 130px}
+.small{font-size:13px;color:var(--soft);margin:8px 0 0}
+.screen{background:#09090a;color:var(--soft);border-radius:12px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;margin:14px 0 12px;text-align:center}
 .screen>*{width:100%;height:100%;border:0}.screen>p{height:auto;padding:16px;margin:0}.screen video{object-fit:contain;background:#000}
-.track{position:relative;height:56px;background:repeating-linear-gradient(90deg,var(--panel) 0 38px,var(--line) 38px 40px);border-radius:6px}
-.sel{position:absolute;inset:0 auto;background:color-mix(in srgb,var(--cut) 30%,transparent);border:solid var(--cut);border-width:3px 8px;border-radius:6px}
+.track{position:relative;height:48px;background:repeating-linear-gradient(90deg,var(--field) 0 30px,var(--line) 30px 32px);border-radius:8px}
+.sel{position:absolute;inset:0 auto;background:#d4ff2226;border:solid var(--lime);border-width:2px 7px;border-radius:8px}
 .track input{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;background:none;pointer-events:none}
-.track input::-webkit-slider-thumb{appearance:none;pointer-events:auto;width:28px;height:56px;background:transparent;cursor:ew-resize}
-.track input::-moz-range-thumb{pointer-events:auto;width:28px;height:56px;border:0;background:transparent;cursor:ew-resize}
-.track input:focus-visible{outline-offset:0}
+.track input::-webkit-slider-thumb{appearance:none;pointer-events:auto;width:28px;height:48px;background:transparent;cursor:ew-resize}
+.track input::-moz-range-thumb{pointer-events:auto;width:28px;height:48px;border:0;background:transparent;cursor:ew-resize}
 .time{display:flex;justify-content:space-between;gap:8px;margin:8px 0 12px;font-variant-numeric:tabular-nums}
-.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0 20px}.photo img{width:64px;height:64px;object-fit:cover;border-radius:8px}.photo label{margin:0}
-#go{width:100%;font-size:18px;min-height:54px}
+.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0}.photo img{width:72px;height:72px;object-fit:cover;border-radius:10px}.photo label{margin:0}
+.push{margin-top:auto}
+#go{width:100%;font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;text-transform:uppercase;min-height:54px}
 #err{color:var(--err);font-weight:600;margin:12px 0 0}
-#out{background:var(--panel)}
-.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-bottom:28px}.top p{margin:0}
-.shot{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1fr);gap:6px 24px;padding:16px 0;border-top:1.5px solid var(--line)}
-.shot b{font-size:18px;font-variant-numeric:tabular-nums}.shot p{margin:0}.shot .small{margin-top:4px}
-@media(max-width:600px){.shot{grid-template-columns:minmax(0,1fr)}}
-#prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:10px;padding:18px;margin:0 0 14px;font-size:17px}
-footer p{margin:0 0 6px;font-size:14px;color:var(--soft)}
+#prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border-radius:12px;padding:14px;margin:0 0 12px;flex:1 1 200px;max-height:420px;overflow:auto}
+#out{margin-top:32px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.chips span{background:var(--field);border-radius:8px;padding:5px 11px;font-size:13px}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-bottom:20px}.top p{margin:0}
+.shot{display:grid;grid-template-columns:96px minmax(0,1fr) minmax(0,1fr);gap:6px 20px;padding:14px 0;border-top:1px solid var(--line)}
+.shot b{color:var(--lime);font-variant-numeric:tabular-nums}.shot p{margin:0}.shot .small{margin-top:4px}
+@media(max-width:600px){.shot{grid-template-columns:minmax(0,1fr)}.bar span{display:none}}
+footer{padding:28px 0 40px}footer p{margin:0 0 6px;font-size:13px;color:var(--soft)}
 </style></head><body>
-<header class="band"><div class="in"><p class="brand">ShotSwap</p><h1>Take the shot. Swap in your product.</h1>
-<p>Cut up to 15 seconds from a video you like. Get its shot list and a prompt that rebuilds it around what you sell. Free, no sign-up.</p></div></header>
+<div class="wrap">
+<header><div class="bar"><i></i>ShotSwap<span>Independent concept by Ansar Yessenbay</span></div>
+<h1>Recreate any ad</h1>
+<p class="lead">Cut up to 15 seconds from a video you like, add your product, and get the shot recipe plus a prompt to rebuild it. Free, no sign-up.</p></header>
 <main>
-<section class="band"><div class="in work">
-<div><h2>Reference video</h2>
+<section class="work">
+<div class="card"><h2>1 · Paste a video link</h2>
 <label for="url">YouTube or Shorts link</label>
 <div class="row"><input id="url" type="url" placeholder="https://youtube.com/shorts/…" autocomplete="off"><button id="load">Load</button></div>
 <p class="small">From TikTok or Instagram? <input id="file" type="file" accept="video/*"><label for="file" style="display:inline;text-decoration:underline;cursor:pointer">Upload the video file</label>. It stays on your device; only still frames from your cut are sent.</p>
@@ -63,24 +69,27 @@ footer p{margin:0 0 6px;font-size:14px;color:var(--soft)}
 <input id="a" type="range" min="0" step="0.1" aria-label="Fragment start"><input id="b" type="range" min="0" step="0.1" aria-label="Fragment end"></div>
 <div class="time"><span id="ta"></span><b id="len"></b><span id="tb"></span></div>
 <div class="row"><button id="here">Start at current moment</button><button id="play">Play the cut</button></div></div></div>
-<div><h2>Your product</h2>
+<div class="card"><h2>2 · Your product</h2>
 <label for="product">What is it, and who is it for?</label>
 <textarea id="product" maxlength="600" placeholder="Matte black steel water bottle, 750 ml, for people who train before work"></textarea>
 <div class="photo"><img id="pic" alt="Your product" hidden><input id="photo" type="file" accept="image/*"><label for="photo" class="btn" id="photoL">Add a product photo</label><button id="nophoto" hidden>Remove</button></div>
-<button class="main" id="go">Break it down</button>
+<div class="push"><button class="main" id="go">Break it down ✦</button></div>
 <p id="err" role="alert" hidden></p>
 <p class="small">Text, a photo, or both. Your frames, photo and text are processed by Google Gemini and may be used to improve its products, so leave out anything confidential.</p></div>
-</div></section>
-<section class="band" id="out" aria-live="polite"><div class="in">
-<h2 id="outT">Example: a coffee ad rebuilt for a water bottle</h2>
+
+<div class="card" id="result"><h2>3 · Your prompt</h2><p id="prompt"></p>
+<div class="row"><button id="copy" class="grow">Copy prompt</button><a class="btn main grow" id="cta" target="_blank" rel="noopener">Copy and open Higgsfield</a></div>
+<p class="small" id="photoNote" hidden>Attach the same product photo there as a reference image.</p>
+<p class="small" id="aff" hidden>Affiliate link: the author may earn a commission if you subscribe.</p></div>
+</section>
+<section id="out" class="card" aria-live="polite">
+<h2 class="big" id="outT">Example: a coffee ad rebuilt for a water bottle</h2>
+<div class="chips" id="chips"></div>
 <div class="top"><div><h3>The hook</h3><p id="hook"></p></div><div><h3>Why it works</h3><p id="why"></p></div></div>
 <div id="shots"></div>
-<h2 style="margin-top:28px">Your prompt</h2><p id="prompt"></p>
-<div class="row"><button id="copy">Copy prompt</button><a class="btn main" id="cta" target="_blank" rel="noopener">Copy and open Higgsfield</a></div>
-<p class="small" id="photoNote" hidden>Attach the same product photo there as a reference image.</p>
-<p class="small" id="aff" hidden>Affiliate link: the author may earn a commission if you subscribe.</p>
-</div></section></main>
-<footer class="band"><div class="in"><p>ShotSwap is an independent project by Ansar Yessenbay. Not affiliated with or endorsed by Higgsfield.</p><p>Use references you have the right to work from. The prompt borrows structure and pace, not people, logos or lines.</p><p id="ga" hidden>This page uses Google Analytics to count visits and clicks.</p></div></footer>
+</section></main>
+<footer><p>ShotSwap is an independent project by Ansar Yessenbay. Not affiliated with or endorsed by Higgsfield.</p><p>Use references you have the right to work from. The prompt borrows structure and pace, not people, logos or lines.</p><p id="ga" hidden>This page uses Google Analytics to count visits and clicks.</p></footer>
+</div>
 <script src="/api/config"></script>
 <script>{
 const C = Object.assign({ GA_ID: "", HIGGSFIELD_URL: "https://higgsfield.ai/", IS_AFFILIATE: false }, window.CONFIG || {});
@@ -295,6 +304,8 @@ function render(r, example) {
     row.append(o, y); box.append(row);
   }
   $("prompt").textContent = r.prompt;
+  const last = parseFloat(String(r.shots.at(-1)?.time || "").split("-")[1]);
+  $("chips").replaceChildren(...[r.shots.length + (r.shots.length === 1 ? " shot" : " shots"), last ? last + " s" : ""].filter(Boolean).map(t => el("span", null, t)));
   $("photoNote").hidden = example || !st.photo;
 }
 const EXAMPLE = {
@@ -328,11 +339,11 @@ $("go").onclick = async () => {
     if (!r.ok) throw new Error(j.error || (r.status === 413 ? "That is too much data. Pick a shorter fragment." : "The analysis failed. Please try again."));
     render(j, false);
     track("analyze_success", { source: st.src, seconds: Math.round(e - s), has_photo: !!st.photo });
-    $("out").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (err) {
     showErr(err.message);
     track("analyze_error", { source: st.src, reason: String(err.message).slice(0, 90) });
-  } finally { go.disabled = false; go.textContent = "Break it down"; }
+  } finally { go.disabled = false; go.textContent = "Break it down ✦"; }
 };
 
 /* ---------- copy and hand-off ---------- */
