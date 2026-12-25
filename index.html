@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShotSwap: shot list and AI video prompt from any clip</title>
+<meta name="description" content="Cut the seconds you like from a video and get a shot list and AI video prompt for your own product. Free.">
+<meta property="og:title" content="ShotSwap">
+<meta property="og:description" content="Cut up to 15 seconds from a video you like. Get its shot list and a prompt that rebuilds it around what you sell.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f3bd6'/><path d='M8 8v16M24 8v16' stroke='%23ff6b4a' stroke-width='4'/><rect x='12' y='12' width='8' height='8' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1026);--ink:light-dark(#11152e,#eef0ff);--soft:light-dark(#59607f,#a5adcf);--line:light-dark(#d5d9ec,#2d3560);--panel:light-dark(#eef1ff,#161c3d);--blue:#1f3bd6;--cut:#ff6b4a;--err:light-dark(#b3261e,#ff9a8c)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+header{background:var(--blue);color:#fff}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:750;font-stretch:88%;margin:0 0 12px;max-width:17em;text-wrap:balance}
+header p{margin:0;font-size:17px;max-width:38em}
+header .brand{font-weight:800;font-size:18px;letter-spacing:.02em;margin:0 0 14px;opacity:.9}
+h2{font-size:24px;line-height:1.2;margin:0 0 12px}h3{font-size:16px;margin:0 0 4px}
+.work{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,52px)}
+@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}}
+label{font-weight:650;display:block;margin-bottom:6px}
+input[type=url],input[type=number],textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+textarea{min-height:104px;resize:vertical}
+button,.btn{font:inherit;font-weight:650;min-height:46px;padding:10px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.main{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--cut);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}input[type=file]:focus-visible+label{outline:3px solid var(--cut);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>input{flex:1 1 220px}
+.small{font-size:14px;color:var(--soft);margin:8px 0 0}
+.screen{background:#080b1c;color:#c3c9ea;border-radius:10px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;margin:16px 0 14px;text-align:center}
+.screen>*{width:100%;height:100%;border:0}.screen>p{height:auto;padding:16px;margin:0}.screen video{object-fit:contain;background:#000}
+.track{position:relative;height:56px;background:repeating-linear-gradient(90deg,var(--panel) 0 38px,var(--line) 38px 40px);border-radius:6px}
+.sel{position:absolute;inset:0 auto;background:color-mix(in srgb,var(--cut) 30%,transparent);border:solid var(--cut);border-width:3px 8px;border-radius:6px}
+.track input{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;background:none;pointer-events:none}
+.track input::-webkit-slider-thumb{appearance:none;pointer-events:auto;width:28px;height:56px;background:transparent;cursor:ew-resize}
+.track input::-moz-range-thumb{pointer-events:auto;width:28px;height:56px;border:0;background:transparent;cursor:ew-resize}
+.track input:focus-visible{outline-offset:0}
+.time{display:flex;justify-content:space-between;gap:8px;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0 20px}.photo img{width:64px;height:64px;object-fit:cover;border-radius:8px}.photo label{margin:0}
+#go{width:100%;font-size:18px;min-height:54px}
+#err{color:var(--err);font-weight:600;margin:12px 0 0}
+#out{background:var(--panel)}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-bottom:28px}.top p{margin:0}
+.shot{display:grid;grid-template-columns:92px minmax(0,1fr) minmax(0,1fr);gap:6px 24px;padding:16px 0;border-top:1.5px solid var(--line)}
+.shot b{font-size:18px;font-variant-numeric:tabular-nums}.shot p{margin:0}.shot .small{margin-top:4px}
+@media(max-width:600px){.shot{grid-template-columns:minmax(0,1fr)}}
+#prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:10px;padding:18px;margin:0 0 14px;font-size:17px}
+footer p{margin:0 0 6px;font-size:14px;color:var(--soft)}
+</style></head><body>
+<header class="band"><div class="in"><p class="brand">ShotSwap</p><h1>Take the shot. Swap in your product.</h1>
+<p>Cut up to 15 seconds from a video you like. Get its shot list and a prompt that rebuilds it around what you sell. Free, no sign-up.</p></div></header>
+<main>
+<section class="band"><div class="in work">
+<div><h2>Reference video</h2>
+<label for="url">YouTube or Shorts link</label>
+<div class="row"><input id="url" type="url" placeholder="https://youtube.com/shorts/…" autocomplete="off"><button id="load">Load</button></div>
+<p class="small">From TikTok or Instagram? <input id="file" type="file" accept="video/*"><label for="file" style="display:inline;text-decoration:underline;cursor:pointer">Upload the video file</label>. It stays on your device; only still frames from your cut are sent.</p>
+<div class="screen" id="screen"><p>Your video will play here</p></div>
+<div id="trim" hidden>
+<div class="track"><div class="sel" id="sel"></div>
+<input id="a" type="range" min="0" step="0.1" aria-label="Fragment start"><input id="b" type="range" min="0" step="0.1" aria-label="Fragment end"></div>
+<div class="time"><span id="ta"></span><b id="len"></b><span id="tb"></span></div>
+<div class="row"><button id="here">Start at current moment</button><button id="play">Play the cut</button></div></div></div>
+<div><h2>Your product</h2>
+<label for="product">What is it, and who is it for?</label>
+<textarea id="product" maxlength="600" placeholder="Matte black steel water bottle, 750 ml, for people who train before work"></textarea>
+<div class="photo"><img id="pic" alt="Your product" hidden><input id="photo" type="file" accept="image/*"><label for="photo" class="btn" id="photoL">Add a product photo</label><button id="nophoto" hidden>Remove</button></div>
+<button class="main" id="go">Break it down</button>
+<p id="err" role="alert" hidden></p>
+<p class="small">Text, a photo, or both. Your frames, photo and text are processed by Google Gemini and may be used to improve its products, so leave out anything confidential.</p></div>
+</div></section>
+<section class="band" id="out" aria-live="polite"><div class="in">
+<h2 id="outT">Example: a coffee ad rebuilt for a water bottle</h2>
+<div class="top"><div><h3>The hook</h3><p id="hook"></p></div><div><h3>Why it works</h3><p id="why"></p></div></div>
+<div id="shots"></div>
+<h2 style="margin-top:28px">Your prompt</h2><p id="prompt"></p>
+<div class="row"><button id="copy">Copy prompt</button><a class="btn main" id="cta" target="_blank" rel="noopener">Copy and open Higgsfield</a></div>
+<p class="small" id="photoNote" hidden>Attach the same product photo there as a reference image.</p>
+<p class="small" id="aff" hidden>Affiliate link: the author may earn a commission if you subscribe.</p>
+</div></section></main>
+<footer class="band"><div class="in"><p>ShotSwap is an independent project by Ansar Yessenbay. Not affiliated with or endorsed by Higgsfield.</p><p>Use references you have the right to work from. The prompt borrows structure and pace, not people, logos or lines.</p><p id="ga" hidden>This page uses Google Analytics to count visits and clicks.</p></div></footer>
+<script src="/api/config"></script>
+<script>{
+const C = Object.assign({ GA_ID: "", HIGGSFIELD_URL: "https://higgsfield.ai/", IS_AFFILIATE: false }, window.CONFIG || {});
+const $ = id => document.getElementById(id);
+const MAX = 15, MIN = 1;
+const st = { src: null, url: "", dur: 0, yt: null, vid: null, photo: null, timer: 0, example: true };
+
+/* ---------- analytics (only when a GA4 id is set in Vercel) ---------- */
+window.dataLayer = window.dataLayer || [];
+function track(name, params = {}) { if (window.gtag) window.gtag("event", name, params); }
+if (C.GA_ID) {
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("js", new Date()); window.gtag("config", C.GA_ID);
+  const s = document.createElement("script"); s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(C.GA_ID);
+  document.head.append(s); $("ga").hidden = false;
+}
+
+/* ---------- helpers ---------- */
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ":" + (s - m * 60).toFixed(1).padStart(4, "0"); };
+function showErr(msg) { $("err").textContent = msg; $("err").hidden = false; }
+function hideErr() { $("err").hidden = true; }
+function once(el, ev, ms = 8000) {
+  return new Promise((ok, no) => {
+    const t = setTimeout(() => { el.removeEventListener(ev, h); no(new Error("The video took too long to respond.")); }, ms);
+    function h() { clearTimeout(t); ok(); }
+    el.addEventListener(ev, h, { once: true });
+  });
+}
+function ytId(url) {
+  try {
+    const u = new URL(url), h = u.hostname.replace(/^(www|m|music)\./, "");
+    let id = null;
+    if (h === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+    else if (h === "youtube.com") id = u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/) || [])[1];
+    return /^[\w-]{11}$/.test(id || "") ? id : null;
+  } catch { return null; }
+}
+function withUtm(link) {
+  try {
+    const u = new URL(link);
+    const add = { utm_source: "shotswap", utm_medium: "referral", utm_campaign: "shot_breakdown" };
+    for (const k in add) if (!u.searchParams.has(k)) u.searchParams.set(k, add[k]);
+    return u.toString();
+  } catch { return "https://higgsfield.ai/"; }
+}
+
+/* ---------- trimming ---------- */
+const A = $("a"), B = $("b");
+function setRange(dur) {
+  st.dur = dur;
+  A.max = B.max = dur.toFixed(1);
+  A.value = 0; B.value = Math.min(dur, MAX).toFixed(1);
+  $("trim").hidden = false; draw();
+}
+function fix(moved) {
+  let s = +A.value, e = +B.value; const d = st.dur;
+  if (moved === "a") {
+    if (e - s < MIN) e = Math.min(d, s + MIN);
+    if (e - s > MAX) e = s + MAX;
+    if (e - s < MIN) s = Math.max(0, e - MIN);
+  } else {
+    if (e - s < MIN) s = Math.max(0, e - MIN);
+    if (e - s > MAX) s = e - MAX;
+    if (e - s < MIN) e = Math.min(d, s + MIN);
+  }
+  A.value = s.toFixed(1); B.value = e.toFixed(1); draw();
+}
+function draw() {
+  const s = +A.value, e = +B.value, d = st.dur || 1;
+  $("sel").style.left = (s / d * 100) + "%";
+  $("sel").style.right = ((1 - e / d) * 100) + "%";
+  $("ta").textContent = fmt(s); $("tb").textContent = fmt(e);
+  $("len").textContent = (e - s).toFixed(1) + " s";
+}
+A.addEventListener("input", () => fix("a"));
+B.addEventListener("input", () => fix("b"));
+function now() { return st.src === "yt" ? (st.yt?.getCurrentTime?.() || 0) : (st.vid?.currentTime || 0); }
+$("here").onclick = () => {
+  const len = Math.max(MIN, +B.value - +A.value);
+  let s = Math.min(now(), Math.max(0, st.dur - MIN));
+  A.value = s.toFixed(1); B.value = Math.min(st.dur, s + len).toFixed(1); fix("a");
+};
+$("play").onclick = () => {
+  const s = +A.value, e = +B.value; clearInterval(st.timer);
+  if (st.src === "yt" && st.yt?.seekTo) { st.yt.seekTo(s, true); st.yt.playVideo(); }
+  else if (st.vid) { st.vid.currentTime = s; st.vid.play().catch(() => {}); }
+  else return;
+  st.timer = setInterval(() => {
+    if (now() >= e - 0.05) { clearInterval(st.timer); st.src === "yt" ? st.yt.pauseVideo() : st.vid.pause(); }
+  }, 100);
+};
+
+/* ---------- loading a video ---------- */
+function reset() {
+  hideErr(); clearInterval(st.timer);
+  if (st.yt?.destroy) try { st.yt.destroy(); } catch {}
+  if (st.vid?.src?.startsWith("blob:")) URL.revokeObjectURL(st.vid.src);
+  st.yt = st.vid = null; st.src = null; st.dur = 0; $("trim").hidden = true;
+}
+let ytApi;
+function loadYtApi() {
+  return ytApi ||= new Promise((ok, no) => {
+    if (window.YT?.Player) return ok();
+    window.onYouTubeIframeAPIReady = ok;
+    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => { ytApi = null; no(new Error("YouTube could not be reached. Check your connection.")); };
+    document.head.append(s);
+    setTimeout(() => { if (!window.YT?.Player) { ytApi = null; no(new Error("YouTube is taking too long to load. Try again.")); } }, 15000);
+  });
+}
+async function loadYouTube() {
+  const id = ytId($("url").value.trim());
+  if (!id) return showErr("Paste a YouTube or Shorts link, like https://youtube.com/shorts/…");
+  reset();
+  $("screen").innerHTML = '<p>Loading the video…</p>';
+  try { await loadYtApi(); } catch (e) { $("screen").innerHTML = "<p>Your video will play here</p>"; return showErr(e.message); }
+  $("screen").innerHTML = '<div id="yt"></div>';
+  st.src = "yt"; st.url = "https://www.youtube.com/watch?v=" + id;
+  st.yt = new YT.Player("yt", { videoId: id, playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+    events: {
+      onReady: e => {
+        let tries = 0;
+        const wait = () => { const d = e.target.getDuration(); if (d > 0) setRange(d); else if (++tries < 30) setTimeout(wait, 200); else setRange(60); };
+        wait();
+      },
+      onError: e => {
+        if (e.data === 101 || e.data === 150) {
+          // The owner blocked playback on other sites. Gemini can still read it if it is public.
+          $("screen").innerHTML = "<p>The owner blocks playback on other sites, so there is no preview. You can still pick the seconds below.</p>";
+          st.yt = null; setRange(180);
+        } else showErr("This video can't be played here. Check that it is public, or upload the file.");
+      }
+    } });
+  track("video_loaded", { source: "youtube" });
+}
+$("load").onclick = loadYouTube;
+$("url").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); loadYouTube(); } });
+
+$("file").onchange = () => {
+  const f = $("file").files[0]; if (!f) return;
+  if (!f.type.startsWith("video/")) return showErr("That file is not a video.");
+  reset(); $("url").value = "";
+  const v = document.createElement("video");
+  v.src = URL.createObjectURL(f); v.controls = true; v.playsInline = true; v.preload = "auto";
+  v.onloadedmetadata = () => {
+    if (!(v.duration > 0) || !isFinite(v.duration)) return showErr("This video's length can't be read. Try an MP4 file.");
+    if (v.duration < MIN) return showErr("This video is shorter than one second.");
+    setRange(v.duration);
+  };
+  v.onerror = () => showErr("Your browser can't open this video. Try an MP4 file.");
+  $("screen").replaceChildren(v);
+  st.src = "file"; st.vid = v;
+  track("video_loaded", { source: "file" });
+};
+
+/* Still frames from the cut, made in the browser. The video file itself never leaves the device. */
+async function grabFrames(s, e) {
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = st.vid.src;
+  if (v.readyState < 1) await once(v, "loadedmetadata");
+  const n = Math.min(20, Math.max(2, Math.round((e - s) * 1.5)));
+  const k = Math.min(1, 512 / Math.max(v.videoWidth || 512, v.videoHeight || 512));
+  const cv = document.createElement("canvas");
+  cv.width = Math.round((v.videoWidth || 512) * k); cv.height = Math.round((v.videoHeight || 288) * k);
+  const cx = cv.getContext("2d"), out = [];
+  for (let i = 0; i < n; i++) {
+    const t = s + (e - s) * (i + 0.5) / n;
+    v.currentTime = t; await once(v, "seeked");
+    cx.drawImage(v, 0, 0, cv.width, cv.height);
+    out.push({ t: +(t - s).toFixed(2), data: cv.toDataURL("image/jpeg", 0.7).split(",")[1] });
+  }
+  v.removeAttribute("src"); v.load();
+  return out;
+}
+
+/* ---------- product photo ---------- */
+$("photo").onchange = async () => {
+  const f = $("photo").files[0]; if (!f) return;
+  hideErr();
+  try {
+    const img = new Image(); const url = URL.createObjectURL(f);
+    img.src = url; await img.decode(); URL.revokeObjectURL(url);
+    const k = Math.min(1, 768 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+    cx.drawImage(img, 0, 0, cv.width, cv.height);
+    const d = cv.toDataURL("image/jpeg", 0.82);
+    st.photo = d.split(",")[1];
+    $("pic").src = d; $("pic").hidden = false; $("nophoto").hidden = false; $("photoL").textContent = "Change photo";
+  } catch { showErr("That photo could not be read. Try a JPG or PNG."); }
+  $("photo").value = "";
+};
+$("nophoto").onclick = () => {
+  st.photo = null; $("pic").hidden = true; $("pic").removeAttribute("src");
+  $("nophoto").hidden = true; $("photoL").textContent = "Add a product photo";
+};
+
+/* ---------- result ---------- */
+function el(tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+function render(r, example) {
+  st.example = example;
+  $("outT").textContent = example ? "Example: a coffee ad rebuilt for a water bottle" : "Your breakdown";
+  $("hook").textContent = r.hook; $("why").textContent = r.why;
+  const box = $("shots"); box.replaceChildren();
+  for (const s of r.shots) {
+    const row = el("div", "shot");
+    row.append(el("b", null, s.time));
+    const o = el("div"); o.append(el("h3", null, "Original"), el("p", null, s.original), el("p", "small", [s.camera, s.light].filter(Boolean).join(" · ")));
+    const y = el("div"); y.append(el("h3", null, "Yours"), el("p", null, s.yours));
+    row.append(o, y); box.append(row);
+  }
+  $("prompt").textContent = r.prompt;
+  $("photoNote").hidden = example || !st.photo;
+}
+const EXAMPLE = {
+  hook: "A hard cut to a single drop hitting the cup, in silence, before anything else moves.",
+  why: "The first second shows one tiny, satisfying detail instead of a logo, so the eye locks on. Three fast cuts then build a morning ritual the viewer can picture themselves in.",
+  shots: [
+    { time: "0.0-1.2s", original: "Macro of one coffee drop falling into a full cup.", camera: "Extreme close-up, locked off, slow motion", light: "Warm side light, dark background", yours: "Macro of a single water drop rolling down the cold matte bottle." },
+    { time: "1.2-2.8s", original: "Hand lifts the cup from a wooden table.", camera: "Close-up, slight push in", light: "Soft window light from the left", yours: "Hand grabs the bottle from a gym bench, condensation visible." },
+    { time: "2.8-4.5s", original: "Person sips by a window at sunrise.", camera: "Medium shot, handheld, gentle sway", light: "Golden backlight, lens flare", yours: "Runner drinks from the bottle at a park gate at sunrise." },
+    { time: "4.5-6.0s", original: "Cup set down next to the bag of beans, logo in focus.", camera: "Top-down, slow rotate", light: "Even, slightly warm", yours: "Bottle placed next to keys and earbuds, logo facing camera." }
+  ],
+  prompt: "6-second vertical product video, 9:16, morning mood. Shot 1 (0-1.2s): extreme close-up macro of a single water drop rolling down a matte black steel water bottle, locked-off camera, slow motion, warm side light, dark background. Shot 2 (1.2-2.8s): close-up of a hand grabbing the bottle from a gym bench, condensation visible, slight push-in, soft window light from the left. Shot 3 (2.8-4.5s): medium shot of a runner drinking from the bottle at a park gate at sunrise, handheld with gentle sway, golden backlight and lens flare. Shot 4 (4.5-6.0s): top-down slow rotating shot of the bottle placed next to keys and earbuds, even warm light. Fast, clean cuts on each beat, no text, no people's faces in close-up, realistic texture."
+};
+render(EXAMPLE, true);
+
+$("go").onclick = async () => {
+  hideErr();
+  if (!st.src || !st.dur) return showErr("Load a YouTube link or upload a video first.");
+  const s = +A.value, e = +B.value, product = $("product").value.trim();
+  if (e - s < 0.9 || e - s > MAX + 0.1) return showErr("Pick a fragment between 1 and 15 seconds.");
+  if (!product && !st.photo) return showErr("Describe your product or add a photo.");
+  const go = $("go"); go.disabled = true; go.textContent = "Watching the fragment…";
+  try {
+    const body = { start: +s.toFixed(1), end: +e.toFixed(1), product };
+    if (st.photo) body.photo = st.photo;
+    if (st.src === "yt") body.url = st.url; else body.frames = await grabFrames(s, e);
+    let r;
+    try { r = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+    catch { throw new Error("No connection to the server. Check your internet and try again."); }
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok) throw new Error(j.error || (r.status === 413 ? "That is too much data. Pick a shorter fragment." : "The analysis failed. Please try again."));
+    render(j, false);
+    track("analyze_success", { source: st.src, seconds: Math.round(e - s), has_photo: !!st.photo });
+    $("out").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    showErr(err.message);
+    track("analyze_error", { source: st.src, reason: String(err.message).slice(0, 90) });
+  } finally { go.disabled = false; go.textContent = "Break it down"; }
+};
+
+/* ---------- copy and hand-off ---------- */
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch {
+    const ta = el("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} ta.remove(); return ok;
+  }
+}
+$("copy").onclick = async () => {
+  const ok = await copyText($("prompt").textContent);
+  $("copy").textContent = ok ? "Copied" : "Select the text to copy";
+  setTimeout(() => { $("copy").textContent = "Copy prompt"; }, 2000);
+  track("copy_prompt", { example: st.example });
+};
+$("cta").href = withUtm(C.HIGGSFIELD_URL);
+$("cta").onclick = () => { copyText($("prompt").textContent); track("open_higgsfield", { example: st.example, transport_type: "beacon" }); };
+$("aff").hidden = !C.IS_AFFILIATE;
+}</script>
+</body></html>
